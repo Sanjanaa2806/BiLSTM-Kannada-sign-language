@@ -1,0 +1,42 @@
+# 🔹 Python
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# 🔹 Virtual Environment
+venv/
+env/
+.venv/
+
+# 🔹 ML Models & Weights
+*.h5
+*.hdf5
+*.npz
+*.pt
+*.pth
+
+# 🔹 Datasets
+dataset_consonants/
+dataset_vowels/
+ds_vow/
+
+# 🔹 Training Outputs
+model_lstm/
+models/
+
+# 🔹 OS Files
+.DS_Store
+Thumbs.db
+
+# 🔹 Logs
+*.log
+
+# 🔹 IDE
+.vscode/
+.idea/
+
+# 🔹 Misc
+*.csv
+
+*.zip
