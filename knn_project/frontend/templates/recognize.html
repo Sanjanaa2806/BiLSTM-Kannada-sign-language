@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recognition — ಕನ್ನಡ Sign</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; overflow: hidden; }
+
+:root {
+  --bg:     #05080f;
+  --card:   #0c1118;
+  --border: rgba(255,255,255,0.07);
+  --green:  #00ff88;
+  --blue:   #4488ff;
+  --gold:   #ffcc44;
+  --text:   #eef2f7;
+  --muted:  #4a5568;
+  --red:    #ff4757;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  display: grid;
+  grid-template-rows: 52px 1fr;
+  grid-template-columns: 1fr;
+  grid-template-areas:
+    "topbar"
+    "cam";
+}
+
+/* ── TOP BAR ─────────────────────────────────────────────────── */
+.topbar {
+  grid-area: topbar;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 1.5rem;
+  background: var(--card);
+  border-bottom: 1px solid var(--border);
+  gap: 1rem;
+}
+.topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--muted);
+  text-decoration: none;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: color 0.2s;
+  padding: 0.3rem 0;
+}
+.back-btn:hover { color: var(--text); }
+.back-btn svg { width: 16px; height: 16px; }
+.topbar-divider { width: 1px; height: 20px; background: var(--border); }
+
+/* ── BIGGER Kannada title in navbar ── */
+.topbar-title {
+  font-weight: 700;
+  font-size: 1.5rem;
+  color: var(--text);
+  font-family: 'Noto Sans Kannada', 'Outfit', sans-serif;
+}
+
+.live-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.2);
+  border-radius: 100px;
+  padding: 0.2rem 0.7rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--green);
+}
+.live-dot {
+  width: 6px; height: 6px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 6px var(--green);
+  animation: livePulse 1.5s ease-in-out infinite;
+}
+@keyframes livePulse {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0.3; }
+}
+.topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+
+/* Mode switcher — Auto/Vowel/Consonant labels unchanged */
+.mode-group {
+  display: flex;
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  overflow: hidden;
+}
+.mode-btn {
+  background: transparent;
+  border: none;
+  color: var(--muted);
+  padding: 0.35rem 1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.58rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: all 0.2s;
+  border-right: 1px solid var(--border);
+}
+.mode-btn:last-child { border-right: none; }
+.mode-btn.active { background: var(--green); color: var(--bg); font-weight: 700; }
+.mode-btn:hover:not(.active) { color: var(--green); }
+
+/* ── TEXT BANNER ─────────────────────────────────────────────── */
+.text-banner {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  z-index: 20;
+  pointer-events: none;
+  background: linear-gradient(to top, rgba(0,0,0,0.92) 0%, rgba(0,0,0,0.6) 55%, transparent 100%);
+  padding: 2.5rem 2rem 1.2rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+}
+.banner-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  color: var(--gold);
+  opacity: 0.75;
+}
+.banner-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+/* ── DOUBLED recognized letter output ── */
+.banner-text {
+  font-family: 'Noto Sans Kannada', 'Outfit', sans-serif;
+  font-size: clamp(4rem, 9vw, 7.6rem);
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 80vw;
+  text-shadow: 0 0 40px rgba(255,204,68,0.55), 0 2px 12px rgba(0,0,0,0.9);
+  line-height: 1.1;
+  transition: color 0.12s ease;
+}
+.banner-text.glow { animation: bannerGlow 0.4s ease; }
+@keyframes bannerGlow {
+  0%   { color: #fff;        text-shadow: 0 0 40px rgba(255,204,68,0.55); }
+  35%  { color: var(--gold); text-shadow: 0 0 80px rgba(255,204,68,1), 0 0 30px rgba(255,204,68,0.8); }
+  100% { color: #fff;        text-shadow: 0 0 40px rgba(255,204,68,0.55); }
+}
+.banner-text.empty-state {
+  color: rgba(255,255,255,0.2);
+  font-size: clamp(0.9rem, 1.5vw, 1.1rem);
+  font-weight: 400;
+  font-family: 'Space Mono', monospace;
+  letter-spacing: 0.2em;
+  text-shadow: none;
+}
+.banner-cursor {
+  display: inline-block;
+  width: 4px; height: 1em;
+  background: var(--gold);
+  border-radius: 2px;
+  box-shadow: 0 0 10px var(--gold);
+  animation: bannerCursorBlink 1s step-end infinite;
+  flex-shrink: 0;
+  align-self: center;
+}
+@keyframes bannerCursorBlink {
+  0%, 100% { opacity: 1; }
+  50%       { opacity: 0; }
+}
+.banner-actions {
+  display: flex;
+  gap: 0.5rem;
+  pointer-events: all;
+  margin-top: 0.2rem;
+}
+
+/* ── BIGGER copy and clear buttons ── */
+.banner-btn {
+  background: rgba(255,255,255,0.08);
+  border: 1px solid rgba(255,255,255,0.15);
+  color: rgba(255,255,255,0.6);
+  padding: 0.4rem 1.1rem;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.85rem;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  cursor: pointer;
+  border-radius: 3px;
+  transition: all 0.2s;
+  font-weight: 700;
+}
+.banner-btn:hover { border-color: var(--gold); color: var(--gold); background: rgba(255,204,68,0.1); }
+.banner-btn.danger:hover { border-color: var(--red); color: var(--red); }
+
+/* ── CAMERA AREA ─────────────────────────────────────────────── */
+.cam-area {
+  grid-area: cam;
+  position: relative;
+  background: #000;
+  overflow: hidden;
+}
+#videoStream {
+  width: 100%; height: 100%;
+  object-fit: cover;
+}
+.stability-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 4px;
+  background: rgba(255,255,255,0.06);
+  z-index: 10;
+}
+.stability-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--green), var(--blue));
+  transition: width 0.1s linear;
+  box-shadow: 0 0 10px var(--green);
+  border-radius: 0 2px 2px 0;
+  width: 0%;
+}
+.corner {
+  position: absolute;
+  width: 28px; height: 28px;
+  border-color: rgba(0,255,136,0.4);
+  border-style: solid;
+  z-index: 10;
+  pointer-events: none;
+}
+.corner-tl { top: 12px; left: 12px;  border-width: 2px 0 0 2px; }
+.corner-tr { top: 12px; right: 12px; border-width: 2px 2px 0 0; }
+.corner-bl { bottom: 12px; left: 12px;  border-width: 0 0 2px 2px; }
+.corner-br { bottom: 12px; right: 12px; border-width: 0 2px 2px 0; }
+
+/* BIG prediction overlay */
+.cam-bottom {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  padding: 2rem 2rem 1.5rem;
+  background: linear-gradient(to top, rgba(0,0,0,0.9) 0%, rgba(0,0,0,0.5) 60%, transparent 100%);
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  z-index: 10;
+}
+.big-letter {
+  font-size: 8rem; font-weight: 800; line-height: 1;
+  color: var(--green);
+  text-shadow: 0 0 40px rgba(0,255,136,0.6);
+  transition: all 0.12s ease;
+  min-width: 120px; letter-spacing: -0.02em;
+}
+.big-letter.pop { animation: letterPop 0.2s cubic-bezier(0.34, 1.56, 0.64, 1); }
+@keyframes letterPop {
+  from { transform: scale(0.7); opacity: 0.4; }
+  to   { transform: scale(1);   opacity: 1; }
+}
+.big-letter.dim { color: var(--muted); text-shadow: none; opacity: 0.4; }
+.cam-info {
+  text-align: right;
+  display: flex; flex-direction: column;
+  align-items: flex-end; gap: 0.5rem;
+}
+.conf-pct {
+  font-family: 'Space Mono', monospace;
+  font-size: 2rem; font-weight: 700; line-height: 1;
+  color: var(--text);
+}
+.conf-pct.dim { color: var(--muted); }
+.source-tag {
+  display: inline-flex; align-items: center; gap: 0.4rem;
+  padding: 0.3rem 0.8rem; border-radius: 100px;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem; letter-spacing: 0.08em;
+  font-weight: 700; text-transform: uppercase;
+}
+.source-tag.vowel    { background: rgba(0,255,136,0.12); color: var(--green); border: 1px solid rgba(0,255,136,0.25); }
+.source-tag.consonant{ background: rgba(255,204,68,0.12); color: var(--gold);  border: 1px solid rgba(255,204,68,0.25); }
+.source-tag.empty    { background: transparent; color: transparent; border-color: transparent; }
+
+/* No-hand message */
+.no-hand-msg {
+  position: absolute; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  text-align: center; pointer-events: none;
+  transition: opacity 0.4s; z-index: 5;
+}
+.no-hand-msg.hidden { opacity: 0; }
+.no-hand-icon { font-size: 3rem; opacity: 0.2; margin-bottom: 0.5rem; }
+.no-hand-text {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 0.15em;
+  color: var(--muted); text-transform: uppercase;
+}
+
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.08); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<!-- Top bar -->
+<div class="topbar">
+  <div class="topbar-left">
+    <a href="/" class="back-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="19" y1="12" x2="5" y2="12"/>
+        <polyline points="12 19 5 12 12 5"/>
+      </svg>
+      Back
+    </a>
+    <div class="topbar-divider"></div>
+    <span class="topbar-title">Kannada Sign Language Recognition</span>
+    <div class="live-badge">
+      <div class="live-dot"></div>
+      Live
+    </div>
+  </div>
+
+  <div class="topbar-right">
+    <div class="mode-group">
+      <button class="mode-btn active" data-mode="AUTO"      onclick="setMode('AUTO')">Auto</button>
+      <button class="mode-btn"        data-mode="VOWEL"     onclick="setMode('VOWEL')">Vowel</button>
+      <button class="mode-btn"        data-mode="CONSONANT" onclick="setMode('CONSONANT')">Consonant</button>
+    </div>
+  </div>
+</div>
+
+<!-- Camera -->
+<div class="cam-area">
+  <div class="stability-bar">
+    <div class="stability-fill" id="stabFill"></div>
+  </div>
+
+  <div class="text-banner" id="textBanner">
+    <span class="banner-label">Typed Output</span>
+    <div class="banner-row">
+      <span class="banner-text empty-state" id="bannerText">Start signing…</span>
+      <span class="banner-cursor"></span>
+    </div>
+    <div class="banner-actions">
+      <button class="banner-btn" onclick="copyText()">⎘ Copy</button>
+      <button class="banner-btn danger" onclick="clearText()">✕ Clear</button>
+    </div>
+  </div>
+
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <img id="videoStream" src="/video_feed" alt="Camera">
+
+  <div class="no-hand-msg" id="noHandMsg">
+    <div class="no-hand-icon">🤚</div>
+    <div class="no-hand-text">Show your hand</div>
+  </div>
+
+  <div class="cam-bottom">
+    <div class="big-letter dim" id="bigLetter">—</div>
+    <div class="cam-info">
+      <div class="conf-pct dim" id="confPct">0%</div>
+      <div class="source-tag empty" id="sourceTag">—</div>
+    </div>
+  </div>
+</div>
+
+<script>
+let lastLetter = '';
+let lastBuffer = '';
+
+fetch('/start', { method: 'POST' }).then(() => {
+  fetch('/status').then(r => r.json()).then(d => {
+    if (d.mode) applyActiveMode(d.mode);
+  });
+});
+setInterval(pollStatus, 120);
+
+async function pollStatus() {
+  try {
+    const res  = await fetch('/status');
+    const data = await res.json();
+    updateUI(data);
+  } catch(e) {}
+}
+
+function updateUI(d) {
+  const hasHand  = d.num_hands > 0;
+  const goodConf = d.confidence >= 30;
+
+  document.getElementById('noHandMsg').classList.toggle('hidden', hasHand);
+  document.getElementById('stabFill').style.width =
+    Math.min((d.stable_count / 20) * 100, 100) + '%';
+
+  const bigLetter = document.getElementById('bigLetter');
+  const confPct   = document.getElementById('confPct');
+  const sourceTag = document.getElementById('sourceTag');
+
+  if (hasHand && d.prediction && goodConf) {
+    if (d.prediction !== bigLetter.dataset.last) {
+      bigLetter.classList.remove('pop');
+      void bigLetter.offsetWidth;
+      bigLetter.classList.add('pop');
+      bigLetter.dataset.last = d.prediction;
+    }
+    bigLetter.textContent = d.prediction;
+    bigLetter.classList.remove('dim');
+    confPct.textContent = d.confidence + '%';
+    confPct.classList.remove('dim');
+    const isVowel = d.source === 'VOWEL';
+    // Swaragalu / Vyanjanagalu labels
+    sourceTag.textContent = isVowel ? '◆ Swaragalu' : '◆ Vyanjanagalu';
+    sourceTag.className = 'source-tag ' + (isVowel ? 'vowel' : 'consonant');
+  } else {
+    bigLetter.textContent = hasHand ? '…' : '—';
+    bigLetter.classList.add('dim');
+    bigLetter.dataset.last = '';
+    confPct.textContent = '0%';
+    confPct.classList.add('dim');
+    sourceTag.textContent = '—';
+    sourceTag.className = 'source-tag empty';
+  }
+
+  const bannerLabel = document.querySelector('.banner-label');
+  if (hasHand && d.prediction && goodConf) {
+    // Swaragalu / Vyanjanagalu in banner
+    const src = d.source === 'VOWEL' ? 'Swaragalu' : 'Vyanjanagalu';
+    bannerLabel.textContent = `Now: ${d.prediction}  ${src} ${d.confidence}%`;
+    bannerLabel.style.color = d.source === 'VOWEL' ? 'var(--green)' : 'var(--gold)';
+  } else {
+    bannerLabel.textContent = hasHand ? 'Detecting…' : 'Typed Output';
+    bannerLabel.style.color = '';
+  }
+
+  const bannerEl = document.getElementById('bannerText');
+  if (d.text_buffer && d.text_buffer.trim()) {
+    bannerEl.classList.remove('empty-state');
+    if (d.text_buffer !== bannerEl.dataset.last) {
+      bannerEl.classList.remove('glow');
+      void bannerEl.offsetWidth;
+      bannerEl.classList.add('glow');
+      bannerEl.dataset.last = d.text_buffer;
+    }
+    bannerEl.textContent = d.text_buffer;
+  } else {
+    bannerEl.textContent = 'Start signing…';
+    bannerEl.classList.add('empty-state');
+    bannerEl.dataset.last = '';
+  }
+}
+
+let currentMode = 'AUTO';
+
+function applyActiveMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.mode === mode);
+  });
+}
+
+async function setMode(mode) {
+  applyActiveMode(mode);
+  try {
+    const res  = await fetch(`/mode/${mode}`, { method: 'POST' });
+    const data = await res.json();
+    applyActiveMode(data.mode);
+  } catch(e) { console.error('setMode failed:', e); }
+}
+
+async function clearText() {
+  await fetch('/clear', { method: 'POST' });
+  lastBuffer = '';
+  const bannerEl = document.getElementById('bannerText');
+  bannerEl.textContent = 'Start signing…';
+  bannerEl.classList.add('empty-state');
+  bannerEl.dataset.last = '';
+}
+
+function copyText() {
+  const text = document.getElementById('bannerText').dataset.last || '';
+  if (!text) return;
+  navigator.clipboard.writeText(text);
+}
+
+window.addEventListener('beforeunload', () => {
+  fetch('/stop', { method: 'POST' });
+});
+</script>
+</body>
+</html>

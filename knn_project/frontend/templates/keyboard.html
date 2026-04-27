@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="kn">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Kannada Sign Language Keyboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Kannada:wght@400;600;700&family=Poppins:wght@500;700&display=swap" rel="stylesheet"/>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --dbg:         #0f172a;   /* 👈 dark blue/black background */
+  --surface:    #1e293b;
+  --bg:         #eef1f7;
+  --surface:    #f7f9fc;
+  --border-bot: #dde3ee;
+  --v-face:    #d6e8ff; --v-hover:  #bdd6ff; --v-light: #f0f6ff; --v-shadow: #7a9abf; --v-letter: #1a3a8a;
+  --c-face:    #d8f0dc; --c-hover:  #bde4c3; --c-light: #f0fbf2; --c-shadow: #60a070; --c-letter: #1b5e20;
+  --plus-face: #fff3e0; --plus-fg:  #e65100; --plus-light: #fffaf4; --plus-shadow: #c47830; --plus-armed: #e65100;
+  --display-bg: #fff; --display-fg: #1a1a2e; --status-fg: #556699; --sec-fg: #3a5aaa;
+  :root {
+  /* Vowels */
+  --v-face:   #1e3a8a;
+  --v-hover:  #2563eb;
+  --v-light:  #1e40af;
+  --v-shadow: #0f172a;
+  --v-letter: #bfdbfe;
+
+  /* Consonants */
+  --c-face:   #14532d;
+  --c-hover:  #16a34a;
+  --c-light:  #166534;
+  --c-shadow: #052e16;
+  --c-letter: #bbf7d0;
+
+  /* Plus button */
+  --plus-face:   #7c2d12;
+  --plus-fg:     #fed7aa;
+  --plus-light:  #9a3412;
+  --plus-shadow: #431407;
+  --plus-armed:  #ea580c;
+}
+  --key-w: 58px;
+  --key-h: 66px;
+  --gap:   4px;
+  --plus-w: 36px;
+  --radius: 8px;
+}
+
+body {
+  font-family: 'Poppins', sans-serif;
+  background: var(--dbg);
+  color: #e2e8f0;   /* 👈 default light text */
+  min-height: 100vh;
+
+  display: flex;
+  justify-content: center;   /* 👈 horizontal center */
+  align-items: center;       /* 👈 vertical center */
+
+  overflow: hidden;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* ── Display — full width of the keyboard block ── */
+.display-area {
+  background: var(--surface);
+  padding: 10px 16px 8px;
+  border-bottom: 2px solid var(--border-bot);
+  width: 100%;
+  max-width: 720px;         /* matches keyboard max-width */
+  margin-bottom: 20px;  
+}
+.display-label {
+  font-family: 'Noto Sans Kannada', sans-serif;
+  font-size: 11px; font-weight: 700; color: var(--sec-fg);
+  letter-spacing: .06em; margin-bottom: 5px;
+}
+.display-box {
+  width: 100%; min-height: 48px;
+  font-family: 'Noto Sans Kannada', sans-serif;
+  font-size: clamp(18px, 2.5vw, 30px); font-weight: 700;
+  color: var(--display-fg); background: var(--display-bg);
+  border: none; border-radius: 9px; padding: 8px 14px;
+  box-shadow: inset 3px 3px 8px rgba(0,0,0,.11),
+              inset -2px -2px 5px rgba(255,255,255,.9);
+  line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.display-box.empty::after {
+  content: 'ಇಲ್ಲಿ ಟೈಪ್ ಆಗುತ್ತದೆ…';
+  color: #aabbcc; font-weight: 400; font-size: .78em;
+}
+.status-bar {
+  font-family: 'Noto Sans Kannada', sans-serif;
+  font-size: 11px; color: var(--status-fg); margin-top: 4px; min-height: 15px;
+}
+
+/* ── Keyboard area — centred, natural size, scrollable ── */
+.keyboard-area {
+  padding: 10px 14px 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;              /* 👈 slightly more breathing room */
+  width: fit-content;
+  margin: 0 auto;        /* 👈 ensures center */
+}
+
+
+.section-label {
+  font-family: 'Noto Sans Kannada', sans-serif;
+  font-size: 10px; font-weight: 700; color: var(--sec-fg);
+  letter-spacing: .08em; padding: 2px 1px 4px; text-transform: uppercase;
+}
+
+/* ── Main block: left-col | + | right-col ── */
+.main-block {
+  display: flex;
+  gap: 10px;   /* 👈 clean spacing (important) */
+  align-items: flex-start;
+}
+
+.key-row {
+  display: flex;
+  gap: 8px;   /* 👈 increase horizontal space */
+}
+
+.key-col {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;   /* 👈 increase vertical space */
+}
+
+/* ── Key: fixed small size ── */
+.key {
+  width:  var(--key-w);
+  height: var(--key-h);
+  border-radius: var(--radius);
+  cursor: pointer; user-select: none;
+  display: flex; flex-direction: column;
+  overflow: hidden; flex-shrink: 0;
+  background: var(--kf, #ddd);
+  box-shadow: 3px 3px 0 var(--ks,#999), -1px -1px 0 var(--kl,#fff),
+              inset 0 1px 1px rgba(255,255,255,.55);
+  transition: box-shadow 70ms, transform 70ms, background 70ms;
+}
+.key:hover {
+  background: var(--kh, #ccc);
+  box-shadow: 3px 3px 0 var(--ks,#999), -1px -1px 0 var(--kl,#fff),
+              inset 0 1px 2px rgba(255,255,255,.7);
+}
+.key.pressed {
+  transform: translate(2px,2px);
+  box-shadow: 1px 1px 0 var(--ks,#999), inset 0 2px 5px rgba(0,0,0,.13);
+}
+.key.vowel    { --kf:var(--v-face); --kh:var(--v-hover); --kl:var(--v-light); --ks:var(--v-shadow); }
+.key.consonant{ --kf:var(--c-face); --kh:var(--c-hover); --kl:var(--c-light); --ks:var(--c-shadow); }
+
+/* Sign image fills the top portion */
+.key-img {
+  width: 100%; flex: 1; min-height: 0;
+  object-fit: contain; background: #fff; display: block;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+/* Shown when no image found — big Kannada letter */
+.key-placeholder {
+  width: 100%; flex: 1; min-height: 0;
+  background: #fff;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Noto Sans Kannada', sans-serif;
+  font-size: 20px; font-weight: 600; color: #223;
+  border-bottom: 1px solid rgba(0,0,0,.06);
+}
+
+
+.key:hover {
+  box-shadow: 0 0 10px rgba(255,255,255,0.1),
+              3px 3px 0 var(--ks),
+              inset 0 1px 2px rgba(255,255,255,.2);
+}
+
+/* Small label at bottom of key */
+.key-letter {
+  font-family: 'Noto Sans Kannada', sans-serif;
+  font-size: 10px; font-weight: 700; height: 14px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+}
+.key.vowel     .key-letter { color: var(--v-letter); }
+.key.consonant .key-letter { color: var(--c-letter); }
+
+/* ── + button: same height as key-col ── */
+.plus-btn {
+  width: var(--plus-w);
+  flex-shrink: 0;
+  border-radius: var(--radius);
+  cursor: pointer; user-select: none;
+  background: var(--plus-face); color: var(--plus-fg);
+  font-family: 'Poppins', sans-serif; font-size: 26px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center;
+  align-self: stretch;          /* full height of main-block */
+  box-shadow: 4px 4px 0 var(--plus-shadow), -1px -1px 0 var(--plus-light),
+              inset 0 1px 2px rgba(255,255,255,.6);
+  transition: box-shadow 70ms, transform 70ms, background 70ms, color 70ms;
+}
+.plus-btn:hover { background: #ffe8cc; }
+.plus-btn.pressed {
+  transform: translate(3px,3px);
+  box-shadow: 1px 1px 0 var(--plus-shadow), inset 0 2px 5px rgba(0,0,0,.15);
+}
+.plus-btn.armed {
+  background: var(--plus-armed); color: #fff;
+  box-shadow: 2px 2px 0 #aa3300, inset 0 2px 5px rgba(0,0,0,.2);
+  animation: plusPulse .7s ease-in-out infinite alternate;
+}
+@keyframes plusPulse {
+  from { box-shadow: 2px 2px 0 #aa3300, inset 0 2px 5px rgba(0,0,0,.2); }
+  to   { box-shadow: 2px 2px 0 #aa3300, 0 0 14px 4px rgba(230,81,0,.45), inset 0 2px 5px rgba(0,0,0,.2); }
+}
+
+/* ── Utility row — unchanged ── */
+.util-row { display: flex; gap: 10px; padding: 8px 2px 4px; flex-wrap: wrap; }
+.util-btn {
+  font-family: 'Noto Sans Kannada', sans-serif;
+  font-size: clamp(12px,1.2vw,15px); font-weight: 700;
+  color: #fff; border: none; border-radius: 9px;
+  padding: 10px 22px; cursor: pointer;
+  box-shadow: 3px 3px 0 rgba(0,0,0,.25), inset 0 1px 1px rgba(255,255,255,.25);
+  transition: box-shadow 70ms, transform 70ms; user-select: none;
+}
+.util-btn:active { transform: translate(2px,2px); box-shadow: 1px 1px 0 rgba(0,0,0,.25); }
+.util-btn.space { background: #1565c0; }
+.util-btn.back  { background: #c62828; }
+.util-btn.clear { background: #e65100; }
+</style>
+</head>
+<body>
+
+  <body>
+
+<div class="app-container">
+
+  <div class="display-area">
+    <div class="display-label">ಟೈಪ್ ಪ್ರದರ್ಶನ &nbsp;/&nbsp; Display</div>
+    <div class="display-box empty" id="display"></div>
+    <div class="status-bar" id="status">ಅಕ್ಷರ ಒತ್ತಿ ಟೈಪ್ ಮಾಡಿ</div>
+  </div>
+
+  <div class="keyboard-area" id="keyboard"></div>
+
+</div>
+
+</body>
+
+<script>
+// ── Data ─────────────────────────────────────────────────────
+const VOWEL_MATRA = {
+  'ಅ':'','ಆ':'ಾ','ಇ':'ಿ','ಈ':'ೀ','ಉ':'ು','ಊ':'ೂ','ಋ':'ೃ',
+  'ಎ':'ೆ','ಏ':'ೇ','ಐ':'ೈ','ಒ':'ೊ','ಓ':'ೋ','ಔ':'ೌ','ಅಂ':'ಂ','ಅಃ':'ಃ'
+};
+const VOWELS = ['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಋ','ಎ','ಏ','ಐ','ಒ','ಓ','ಔ','ಅಂ','ಅಃ'];
+const CONSONANTS = [
+  'ಕ','ಖ','ಗ','ಘ','ಙ','ಚ','ಛ','ಜ','ಝ','ಞ',
+  'ಟ','ಠ','ಡ','ಢ','ಣ','ತ','ಥ','ದ','ಧ','ನ',
+  'ಪ','ಫ','ಬ','ಭ','ಮ','ಯ','ರ','ಲ','ವ','ಶ',
+  'ಷ','ಸ','ಹ','ಳ'
+];
+
+// ALL 49 in order → left 25, right 24
+const ALL_KEYS   = [...VOWELS, ...CONSONANTS];
+const LEFT_KEYS  = ALL_KEYS.slice(0, 25);
+const RIGHT_KEYS = ALL_KEYS.slice(25);
+
+const VOWEL_SET     = new Set(VOWELS);
+const CONSONANT_SET = new Set(CONSONANTS);
+const IMG_FOLDER    = '/static/sign_images';
+const EXTS = ['png','jpg','jpeg','gif','bmp'];
+
+// ── KEY FIX: # must be %23 in URL or browser treats it as fragment ──
+// Filename on disk: #U0c85.jpeg  →  URL: /static/sign_images/%23U0c85.jpeg
+function letterToImgUrl(letter, ext) {
+  const fname = [...letter]
+    .map(c => '%23U' + c.codePointAt(0).toString(16).padStart(4,'0'))
+    .join('');
+  return `${IMG_FOLDER}/${fname}.${ext}`;
+}
+
+// ── State ─────────────────────────────────────────────────────
+let typed = '', pendingConsonant = null, plusMode = false, plusBtn = null;
+
+const displayEl  = document.getElementById('display');
+const statusEl   = document.getElementById('status');
+const keyboardEl = document.getElementById('keyboard');
+
+function chunk(arr, n) {
+  const out = [];
+  for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i+n));
+  return out;
+}
+function setDisplay(t) {
+  typed = t;
+  displayEl.textContent = t;
+  displayEl.classList.toggle('empty', t === '');
+}
+function setStatus(m) { statusEl.textContent = m; }
+
+// ── Build one key ─────────────────────────────────────────────
+function makeKey(letter) {
+  const kind = VOWEL_SET.has(letter) ? 'vowel' : 'consonant';
+  const key  = document.createElement('div');
+  key.className = `key ${kind}`;
+
+  const img = document.createElement('img');
+  img.className   = 'key-img';
+  img.alt         = letter;
+  img.style.display = 'none';
+
+  const ph = document.createElement('div');
+  ph.className   = 'key-placeholder';
+  ph.textContent = letter;
+  ph.style.display = 'none';      // hidden until we know image outcome
+
+  // Try each extension; show image if found, letter otherwise
+  let ei = 0;
+  function tryNext() {
+    if (ei >= EXTS.length) {
+      ph.style.display = 'flex';  // no image found — show letter
+      return;
+    }
+    const ext = EXTS[ei++];
+    img.onload  = () => { img.style.display = 'block'; ph.style.display = 'none'; };
+    img.onerror = tryNext;
+    img.src     = letterToImgUrl(letter, ext);
+  }
+  tryNext();
+
+  const lbl = document.createElement('div');
+  lbl.className   = 'key-letter';
+  lbl.textContent = letter;
+
+  key.appendChild(img);
+  key.appendChild(ph);
+  key.appendChild(lbl);
+
+  key.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    key.classList.add('pressed');
+    onChar(letter);
+    setTimeout(() => key.classList.remove('pressed'), 140);
+  });
+  return key;
+}
+
+// ── Build column of keys (5 per row) ─────────────────────────
+function makeCol(letters) {
+  const col = document.createElement('div');
+  col.className = 'key-col';
+  chunk(letters, 5).forEach(row => {
+    const rowEl = document.createElement('div');
+    rowEl.className = 'key-row';
+    row.forEach(l => rowEl.appendChild(makeKey(l)));
+    col.appendChild(rowEl);
+  });
+  return col;
+}
+
+// ── Build keyboard ────────────────────────────────────────────
+function buildKeyboard() {
+  keyboardEl.innerHTML = '';
+
+  const lbl = document.createElement('div');
+  lbl.className   = 'section-label';
+  lbl.textContent = 'ಸ್ವರಗಳು & ವ್ಯಂಜನಗಳು  —  Swaragalu & Vyanjanagalu';
+  keyboardEl.appendChild(lbl);
+
+  // left 25 keys | + button | right 24 keys
+  const block = document.createElement('div');
+  block.className = 'main-block';
+
+  plusBtn = document.createElement('div');
+  plusBtn.className   = 'plus-btn';
+  plusBtn.textContent = '+';
+  plusBtn.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    plusBtn.classList.add('pressed');
+    onPlus();
+    setTimeout(() => plusBtn.classList.remove('pressed'), 140);
+  });
+
+  block.appendChild(makeCol(LEFT_KEYS));
+  block.appendChild(plusBtn);
+  block.appendChild(makeCol(RIGHT_KEYS));
+  keyboardEl.appendChild(block);
+
+  // Utility buttons — unchanged
+  const util = document.createElement('div');
+  util.className = 'util-row';
+  [
+    ['⎵  Space',     'space', onSpace],
+    ['⌫  Backspace', 'back',  onBackspace],
+    ['✕  Clear',     'clear', onClear],
+  ].forEach(([text, cls, fn]) => {
+    const b = document.createElement('button');
+    b.className   = `util-btn ${cls}`;
+    b.textContent = text;
+    b.addEventListener('click', fn);
+    util.appendChild(b);
+  });
+  keyboardEl.appendChild(util);
+}
+
+// ── Event handlers ────────────────────────────────────────────
+function onChar(letter) {
+  if (plusMode && pendingConsonant) {
+    let combined;
+    if (VOWEL_SET.has(letter)) {
+      const m = VOWEL_MATRA[letter] || '';
+      combined = m ? pendingConsonant + m : pendingConsonant;
+    } else {
+      combined = pendingConsonant + '್' + letter;
+    }
+    setDisplay(typed + combined);
+    setStatus(`${pendingConsonant} + ${letter} → ${combined}`);
+    plusMode = false; pendingConsonant = null; resetPlus();
+  } else if (CONSONANT_SET.has(letter)) {
+    pendingConsonant = letter; plusMode = false;
+    setDisplay(typed + letter);
+    setStatus(`Vyanjanagalu: ${letter}  |  "+" ಒತ್ತಿ ಕಾಗುಣಿತ ಮಾಡಿ`);
+  } else {
+    pendingConsonant = null; plusMode = false;
+    setDisplay(typed + letter);
+    setStatus(`Swaragalu: ${letter}`); resetPlus();
+  }
+}
+
+function onPlus() {
+  if (!pendingConsonant) { setStatus('ಮೊದಲು ವ್ಯಂಜನ ಒತ್ತಿ, ನಂತರ "+" ಒತ್ತಿ'); return; }
+  plusMode = true;
+  const chars  = [...typed];
+  const pChars = [...pendingConsonant];
+  const tail   = chars.slice(-pChars.length).join('');
+  if (tail === pendingConsonant) setDisplay(chars.slice(0, -pChars.length).join(''));
+  setStatus(`"${pendingConsonant}" + ?  →  ಕಾಗುಣಿತ ಆಯ್ಕೆ ಮಾಡಿ`);
+  plusBtn.classList.add('armed');
+}
+
+function onSpace()     { setDisplay(typed + ' ');  pendingConsonant=null; plusMode=false; setStatus('Space'); resetPlus(); }
+function onBackspace() { setDisplay([...typed].slice(0,-1).join('')); pendingConsonant=null; plusMode=false; setStatus('Backspace'); resetPlus(); }
+function onClear()     { setDisplay(''); pendingConsonant=null; plusMode=false; setStatus('ಎಲ್ಲಾ ತೆರವುಗೊಳಿಸಲಾಗಿದೆ'); resetPlus(); }
+function resetPlus()   { if (plusBtn) plusBtn.classList.remove('armed'); }
+
+buildKeyboard();
+setDisplay('');
+</script>
+</body>
+</html>

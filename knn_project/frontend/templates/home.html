@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ಕನ್ನಡ Sign Language</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg:     #05080f;
+  --card:   #0c1118;
+  --border: rgba(255,255,255,0.07);
+  --green:  #00ff88;
+  --blue:   #4488ff;
+  --gold:   #ffcc44;
+  --text:   #eef2f7;
+  --muted:  #4a5568;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Outfit', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* animated mesh background */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse 80% 60% at 20% 20%, rgba(0,255,136,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 60% 80% at 80% 80%, rgba(68,136,255,0.06) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 60% 30%, rgba(255,204,68,0.04) 0%, transparent 50%);
+  pointer-events: none;
+  animation: meshShift 8s ease-in-out infinite alternate;
+}
+@keyframes meshShift {
+  from { opacity: 0.8; }
+  to   { opacity: 1; }
+}
+
+/* grid overlay */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
+  background-size: 50px 50px;
+  pointer-events: none;
+}
+
+/* ── NAV ─────────────────────────────────────────────────────────────────────── */
+nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1.2rem 3rem;
+  border-bottom: 1px solid var(--border);
+  backdrop-filter: blur(20px);
+  background: rgba(5,8,15,0.7);
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-weight: 700;
+  font-size: 1.1rem;
+  text-decoration: none;
+  color: var(--text);
+}
+.logo-dot {
+  width: 10px; height: 10px;
+  background: var(--green);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--green);
+  animation: pulse 2s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 12px var(--green); transform: scale(1); }
+  50%       { box-shadow: 0 0 24px var(--green); transform: scale(1.2); }
+}
+
+.nav-tag {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── HERO ────────────────────────────────────────────────────────────────────── */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  text-align: center;
+  padding: 8rem 2rem 4rem;
+  position: relative;
+  z-index: 1;
+}
+
+.hero-eyebrow {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  letter-spacing: 0.35em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.hero-eyebrow::before, .hero-eyebrow::after {
+  content: '';
+  width: 3rem; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--green));
+}
+.hero-eyebrow::after { background: linear-gradient(90deg, var(--green), transparent); }
+
+.hero-kannada {
+  font-size: clamp(6rem, 18vw, 14rem);
+  font-weight: 800;
+  line-height: 0.9;
+  letter-spacing: -0.03em;
+  background: linear-gradient(135deg, var(--green) 0%, var(--blue) 50%, var(--gold) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 1.5rem;
+  animation: gradientShift 4s ease-in-out infinite alternate;
+  background-size: 200%;
+}
+@keyframes gradientShift {
+  from { background-position: 0% 50%; }
+  to   { background-position: 100% 50%; }
+}
+
+.hero-title {
+  font-size: clamp(1.6rem, 4vw, 2.8rem);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  margin-bottom: 1.2rem;
+  color: var(--text);
+}
+
+.hero-sub {
+  font-size: 1.05rem;
+  color: var(--muted);
+  line-height: 1.7;
+  max-width: 480px;
+  font-weight: 300;
+  margin-bottom: 3.5rem;
+}
+
+/* THE MAIN BUTTON */
+.cta-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
+  color: #fff;
+  text-decoration: none;
+  padding: 1.1rem 2.8rem;
+  border-radius: 4px;
+  font-weight: 700;
+  font-size: 2.1rem;
+  letter-spacing: 0.01em;
+  transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+  overflow: hidden;
+  border: none;
+  cursor: pointer;
+  background-size: 200% 200%;
+  animation: btnGradient 3s ease infinite;
+}
+@keyframes btnGradient {
+  0%   { background-position: 0% 50%; }
+  50%  { background-position: 100% 50%; }
+  100% { background-position: 0% 50%; }
+}
+.cta-btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, rgba(255,255,255,0.2), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.cta-btn:hover::before { opacity: 1; }
+.cta-btn:hover {
+  transform: translateY(-4px) scale(1.02);
+  box-shadow: 0 20px 50px rgba(168,85,247,0.5);
+}
+.cta-btn:active { transform: translateY(0) scale(0.98); }
+
+.cta-btn svg {
+  width: 20px; height: 20px;
+  transition: transform 0.3s;
+}
+.cta-btn:hover svg { transform: translateX(4px); }
+
+/* glow ring around button */
+.btn-glow {
+  position: absolute;
+  inset: -3px;
+  border-radius: 6px;
+  background: linear-gradient(135deg, #a855f7, #ec4899, #f97316);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s;
+  filter: blur(8px);
+}
+.cta-btn:hover + .btn-glow { opacity: 0.6; }
+
+.cta-wrapper {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 1rem;
+}
+
+.cta-hint {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-top: 1rem;
+}
+
+/* Keyboard button — same gradient, below main CTA */
+.kbd-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 1.2rem;
+  color: #fff;
+  text-decoration: none;
+  font-size: 1.76rem;
+  font-weight: 700;
+  font-family: 'Outfit', sans-serif;
+  letter-spacing: 0.02em;
+  padding: 0.85rem 2rem;
+  border: none;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #a855f7 0%, #ec4899 50%, #f97316 100%);
+  background-size: 200% 200%;
+  animation: btnGradient 3s ease infinite;
+  transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.kbd-btn svg { width: 22px; height: 22px; flex-shrink: 0; }
+.kbd-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 30px rgba(168,85,247,0.45);
+}
+
+/* ── STATS ───────────────────────────────────────────────────────────────────── */
+.stats {
+  display: flex;
+  gap: 3rem;
+  margin-top: 5rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--border);
+}
+.stat {
+  text-align: center;
+}
+.stat-num {
+  font-size: 2.2rem;
+  font-weight: 800;
+  background: linear-gradient(135deg, var(--green), var(--blue));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  line-height: 1;
+  margin-bottom: 0.3rem;
+}
+.stat-lbl {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.55rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+/* ── FEATURES SECTION ────────────────────────────────────────────────────────── */
+.features {
+  padding: 6rem 3rem;
+  max-width: 1000px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.section-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--green);
+  margin-bottom: 1rem;
+  text-align: center;
+}
+
+.section-title {
+  font-size: 2.2rem;
+  font-weight: 700;
+  text-align: center;
+  margin-bottom: 3.5rem;
+  letter-spacing: -0.02em;
+}
+.section-title em { font-style: normal; color: var(--green); }
+
+.features-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+}
+
+.feat-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2rem;
+  transition: all 0.3s;
+  position: relative;
+  overflow: hidden;
+}
+.feat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, var(--green), transparent);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.feat-card:hover::before { opacity: 1; }
+.feat-card:hover {
+  border-color: rgba(0,255,136,0.2);
+  transform: translateY(-4px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+}
+
+.feat-icon {
+  font-size: 2rem;
+  margin-bottom: 1rem;
+  display: block;
+}
+.feat-title {
+  font-size: 1rem;
+  font-weight: 600;
+  margin-bottom: 0.5rem;
+}
+.feat-text {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* ── HOW TO USE ──────────────────────────────────────────────────────────────── */
+.howto {
+  padding: 4rem 3rem 8rem;
+  max-width: 800px;
+  margin: 0 auto;
+  position: relative;
+  z-index: 1;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  margin-top: 2.5rem;
+}
+.step {
+  display: flex;
+  gap: 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.step:last-child { border-bottom: none; }
+
+.step-num {
+  width: 2rem; height: 2rem;
+  background: rgba(0,255,136,0.1);
+  border: 1px solid rgba(0,255,136,0.3);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 0.65rem;
+  color: var(--green);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+}
+.step-text h4 {
+  font-size: 0.95rem;
+  font-weight: 600;
+  margin-bottom: 0.3rem;
+}
+.step-text p {
+  font-size: 0.85rem;
+  color: var(--muted);
+  line-height: 1.6;
+  font-weight: 300;
+}
+
+/* ── FOOTER ──────────────────────────────────────────────────────────────────── */
+footer {
+  border-top: 1px solid var(--border);
+  padding: 2rem 3rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  position: relative;
+  z-index: 1;
+}
+footer p {
+  font-family: 'Space Mono', monospace;
+  font-size: 0.6rem;
+  letter-spacing: 0.1em;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── Floating letters bg ────────────────────────────────────────────────────── */
+.float-bg {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.fl {
+  position: absolute;
+  color: rgba(0,255,136,0.04);
+  font-size: 4rem;
+  font-weight: 800;
+  animation: floatUp linear infinite;
+  user-select: none;
+}
+@keyframes floatUp {
+  from { transform: translateY(110vh) rotate(0deg); opacity: 0; }
+  10%  { opacity: 1; }
+  90%  { opacity: 1; }
+  to   { transform: translateY(-10vh) rotate(20deg); opacity: 0; }
+}
+
+@media (max-width: 768px) {
+  nav { padding: 1rem 1.5rem; }
+  .features-grid { grid-template-columns: 1fr; }
+  .stats { gap: 2rem; }
+  .features, .howto { padding-left: 1.5rem; padding-right: 1.5rem; }
+}
+</style>
+</head>
+<body>
+
+<!-- Floating background letters -->
+<div class="float-bg" id="floatBg"></div>
+
+<!-- Nav -->
+<nav>
+  <a href="/" class="nav-logo">
+    <div class="logo-dot"></div>
+    ಕನ್ನಡ Sign
+  </a>
+  <span class="nav-tag">// Real-time Recognition</span>
+</nav>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-eyebrow">Kannada · Sign Language · Recognition</div>
+
+  <div class="hero-kannada">ಕ</div>
+
+  <h1 class="hero-title">Kannada Sign Language<br>Recognition System</h1>
+  <p class="hero-sub">
+    Show any Kannada letter through hand gestures and facial expressions.
+  </p>
+
+  <div class="cta-wrapper">
+    <a href="/recognize" class="cta-btn">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M23 7l-7 5 7 5V7z"/>
+        <rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>
+      </svg>
+      Start Recognition
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="5" y1="12" x2="19" y2="12"/>
+        <polyline points="12 5 19 12 12 19"/>
+      </svg>
+    </a>
+    <div class="btn-glow"></div>
+  </div>
+  <a href="/keyboard" class="kbd-btn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <rect x="2" y="6" width="20" height="13" rx="2"/>
+      <path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M8 14h8"/>
+    </svg>
+    ⌨ Type with Sign Keyboard
+  </a>
+
+</section>
+
+<!-- Footer -->
+<footer>
+  <p>ಕನ್ನಡ Sign Language Recognition</p>
+</footer>
+
+<script>
+// Floating Kannada letters in background
+const letters = ['ಅ','ಆ','ಇ','ಈ','ಉ','ಊ','ಎ','ಏ','ಐ','ಔ','ಕ','ಖ','ಗ','ಘ','ಚ','ಜ','ಟ','ತ','ದ','ನ','ಪ','ಬ','ಮ','ಯ','ರ','ಲ','ವ','ಸ','ಹ'];
+const bg = document.getElementById('floatBg');
+letters.forEach((l, i) => {
+  const el = document.createElement('div');
+  el.className = 'fl';
+  el.textContent = l;
+  el.style.left = (Math.random() * 95) + '%';
+  el.style.animationDuration = (20 + Math.random() * 20) + 's';
+  el.style.animationDelay = (Math.random() * 20) + 's';
+  el.style.fontSize = (2 + Math.random() * 4) + 'rem';
+  bg.appendChild(el);
+});
+
+// Rotate hero Kannada letter
+const heroScript = document.querySelector('.hero-kannada');
+const rotateLetters = ['ಕ','ನ','ಡ','ಅ','ಇ','ಉ','ಎ','ಔ'];
+let ri = 0;
+heroScript.style.transition = 'opacity 0.4s ease';
+setInterval(() => {
+  heroScript.style.opacity = 0;
+  setTimeout(() => {
+    ri = (ri + 1) % rotateLetters.length;
+    heroScript.textContent = rotateLetters[ri];
+    heroScript.style.opacity = 1;
+  }, 400);
+}, 2000);
+</script>
+</body>
+</html>

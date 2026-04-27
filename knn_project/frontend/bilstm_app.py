@@ -308,19 +308,7 @@ def set_mode(mode):
     return jsonify({"mode": state["mode"]})
 
 
-@app.route("/status")
-def status():
-    with state["lock"]:
-        return jsonify({k: state[k] for k in [
-            "prediction", "confidence", "source",
-            "sw_conf", "vy_conf",
-            # Keep KNN-compatible keys so existing JS still works
-            "v_conf", "c_conf",
-            "top5",
-            "text_buffer", "num_hands", "face_detected",
-            "stable_count", "mode", "running",
-            "algo", "color", "buf_fill",
-        ] if k in state or k in ("v_conf", "c_conf")})
+
 
 
 @app.route("/status")
